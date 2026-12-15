@@ -33,9 +33,10 @@ if command -v systemd-analyze >/dev/null; then
 	tmp="$(mktemp -d)"
 	trap 'rm -rf "$tmp"' EXIT
 	cp "$u" "$tmp/"
-	# The binary does not exist locally; ignore only that complaint.
+	# The binary does not exist locally; ignore only that complaint, and
+	# warnings about the host's own unit files.
 	out="$(systemd-analyze verify "$tmp/todo-bot.service" 2>&1 || true)"
-	if echo "$out" | grep -v 'is not executable' | grep -q .; then
+	if echo "$out" | grep -v 'is not executable' | grep -Ev '^/(usr/)?lib/systemd/' | grep -q .; then
 		echo "$out" >&2
 		fail=1
 	fi
